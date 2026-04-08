@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IE N° 0148 - Sistema de Evaluación Diagnóstica 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root {
+  --bg: #0a0a0c;
+  --surface: #14151a;
+  --surface2: #1c1d24;
+  --surface3: #242630;
+  --ink: #edf2f8;
+  --ink2: #a0a8b8;
+  --ink3: #5a6070;
+  --accent: #e8622d;
+  --accent2: #ff6b3a;
+  --gold: #f5b042;
+  --border: #2a2c35;
+  --border2: #353844;
+  --ad-color: #3b82f6;
+  --a-color: #10b981;
+  --b-color: #fbbf24;
+  --c-color: #ef4444;
+  --ne-color: #6b7280;
+  --radius: 20px;
+  --radius-sm: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  background: linear-gradient(135deg, #0a0a0c 0%, #0f0f13 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 25px 28px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  max-width: 1400px;
+  margin: 0 auto;
+  text-align: center;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 10px;
+}
+.logo-institucion {
+  width: 70px;
+  height: 70px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 800;
+  color: white;
+  box-shadow: 0 4px 15px rgba(232,98,45,0.4);
+}
+.header-main h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, #fff, #c0c8d8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 8px;
+}
+.header-main .subtitle {
+  font-size: 16px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.header-right {
+  margin-top: 10px;
+}
+.badge {
+  background: rgba(232,98,45,0.15);
+  border: 1px solid rgba(232,98,45,0.3);
+  border-radius: 30px;
+  padding: 8px 20px;
+  font-size: 13px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  display: inline-block;
+}
+.sync-dot {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #10b981;
+  margin-right: 8px;
+  box-shadow: 0 0 8px #10b981;
+  animation: pulse 2s infinite;
+}
+.sync-dot.offline { background: #ef4444; box-shadow: none; animation: none; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.app {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  flex: 1;
+}
+
+.footer {
+  text-align: center;
+  padding: 30px;
+  border-top: 1px solid var(--border);
+  background: linear-gradient(135deg, var(--surface), var(--surface2));
+  margin-top: 30px;
+}
+.footer p {
+  font-size: 14px;
+  color: var(--ink2);
+}
+.footer .nombre {
+  font-weight: 800;
+  color: var(--accent);
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.footer .cargo {
+  font-size: 13px;
+  color: var(--ink3);
+}
+.footer .version {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 10px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.card-header .icon {
+  width: 40px; height: 40px;
+  background: var(--surface3);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+.card-header h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+.card-body { padding: 28px; }
+
+.selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 25px;
+  align-items: end;
+}
+.field label, .total-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 8px;
+  font-family: 'Syne', sans-serif;
+}
+.field select, .field input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.field select:hover, .field input:hover {
+  border-color: var(--accent);
+}
+.field select:focus, .field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(232,98,45,0.2);
+}
+.total-field input {
+  border-color: rgba(245,176,66,0.3);
+  background: rgba(245,176,66,0.05);
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+.btn {
+  padding: 14px 28px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent2); transform: translateY(-3px); box-shadow: 0 6px 20px rgba(232,98,45,0.4); }
+.btn-secondary { background: var(--surface3); color: var(--ink); border: 1px solid var(--border2); }
+.btn-secondary:hover { border-color: var(--accent); transform: translateY(-3px); }
+.btn-green { background: rgba(16,185,129,0.15); color: var(--a-color); border: 1px solid rgba(16,185,129,0.25); }
+.btn-green:hover { background: rgba(16,185,129,0.25); transform: translateY(-3px); }
+.btn-print { background: rgba(139,92,246,0.15); color: #a78bfa; border: 1px solid rgba(139,92,246,0.25); }
+.btn-print:hover { background: rgba(139,92,246,0.25); transform: translateY(-3px); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.alerta {
+  display: none;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  margin-top: 20px;
+}
+.alerta-success { background: rgba(16,185,129,0.12); color: #10b981; border: 1px solid rgba(16,185,129,0.25); }
+.alerta-error { background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.25); }
+.alerta-warning { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.25); }
+
+.table-wrap { overflow-x: auto; border-radius: var(--radius-sm); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+thead tr { background: var(--surface3); }
+thead th {
+  padding: 16px 18px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink2);
+  font-family: 'Syne', sans-serif;
+}
+thead th:first-child { text-align: left; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+tbody tr:hover { background: var(--surface2); }
+td {
+  padding: 14px 18px;
+  text-align: center;
+}
+td:first-child { text-align: left; font-weight: 600; font-size: 14px; }
+td input {
+  width: 85px;
+  padding: 12px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  background: var(--surface2);
+  color: var(--ink);
+  transition: all 0.2s;
+}
+td input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232,98,45,0.2); }
+tfoot tr { background: var(--surface3); }
+tfoot td {
+  font-weight: 800;
+  padding: 16px 18px;
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+}
+
+.competencia-stats {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-top: 25px;
+  overflow: hidden;
+}
+.competencia-stats-header {
+  padding: 16px 20px;
+  background: var(--surface3);
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  border-bottom: 1px solid var(--border);
+}
+.competencia-item {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  transition: background 0.2s;
+}
+.competencia-item:hover { background: var(--surface3); }
+.competencia-item:last-child { border-bottom: none; }
+.competencia-nombre {
+  font-weight: 700;
+  flex: 2;
+  min-width: 250px;
+  font-size: 14px;
+}
+.competencia-barras {
+  flex: 3;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.barra-nivel {
+  flex: 1;
+  min-width: 85px;
+  text-align: center;
+}
+.barra-label {
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+.barra-contenedor {
+  height: 10px;
+  background: var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.barra-porcentaje {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+.barra-valor {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 5px;
+}
+.competencia-total {
+  text-align: center;
+  min-width: 85px;
+  font-weight: 800;
+  font-size: 16px;
+  background: var(--surface3);
+  padding: 8px 16px;
+  border-radius: 30px;
+}
+
+.comparativo-container { overflow-x: auto; }
+.comparativo-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.comparativo-tabla th,
+.comparativo-tabla td {
+  padding: 12px 10px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.comparativo-tabla th {
+  background: var(--surface3);
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+}
+.comparativo-tabla td:first-child {
+  background: var(--surface2);
+  font-weight: 600;
+  text-align: left;
+  position: sticky;
+  left: 0;
+}
+
+.grado-selector {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+.grado-btn {
+  padding: 10px 20px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.grado-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(232,98,45,0.4);
+}
+.grado-btn:hover:not(.active) {
+  background: var(--surface3);
+  transform: translateY(-2px);
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+  padding: 0 20px;
+  overflow-x: auto;
+}
+.tab {
+  padding: 16px 28px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--ink3);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+  font-family: 'Syne', sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-panel { display: none; padding: 28px; }
+.tab-panel.active { display: block; }
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+.chart-wrap { position: relative; height: 350px; }
+.chart-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.rank-badge {
+  display: inline-block;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  line-height: 32px;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+.rank-1 { background: linear-gradient(135deg, #f5b042, #f59e0b); color: #0a0a0c; box-shadow: 0 2px 10px rgba(245,176,66,0.4); }
+.rank-2 { background: #2d2f3a; color: #a0a8b8; border: 1px solid #3a3d4a; }
+.rank-3 { background: rgba(239,68,68,0.2); color: #f87171; }
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  padding: 14px 24px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 1000;
+  display: none;
+  animation: slideUp 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+.toast-success { background: rgba(16,185,129,0.95); color: white; border: 1px solid rgba(16,185,129,0.3); }
+.toast-error { background: rgba(239,68,68,0.95); color: white; border: 1px solid rgba(239,68,68,0.3); }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media print {
+  body { background: white; }
+  .card { break-inside: avoid; page-break-inside: avoid; }
+  .btn, .actions, .tabs, .grado-selector, header .header-right, .footer { display: none; }
+  header { position: static; background: white; border: none; }
+  .header-main h1 { color: black; background: none; -webkit-background-clip: unset; }
+}
+
+@media (max-width: 900px) {
+  .charts-grid { grid-template-columns: 1fr; }
+  .competencia-barras { flex-direction: column; align-items: stretch; }
+  .barra-nivel { width: 100%; }
+  .app { padding: 20px; }
+  .header-main h1 { font-size: 20px; }
+  .header-main .subtitle { font-size: 12px; }
+  .logo-institucion { width: 50px; height: 50px; font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<header>
+  <div class="header-container">
+    <div class="header-left">
+      <div class="logo-institucion">IE</div>
+      <div class="header-main">
+        <h1>IE N° 0148 VÍCTOR RAÚL HAYA DE LA TORRE</h1>
+        <div class="subtitle">EVALUACIÓN DIAGNÓSTICA DE ENTRADA - 2026</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="badge"><span class="sync-dot" id="syncDot"></span>Firebase Cloud</span>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">⚙️</div>
+      <h2>CONFIGURACIÓN DEL REGISTRO</h2>
+    </div>
+    <div class="card-body">
+      <div class="selector-grid">
+        <div class="field">
+          <label>📚 GRADO</label>
+          <select id="grado">
+            <option>1°</option><option>2°</option><option>3°</option>
+            <option>4°</option><option>5°</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>📌 SECCIÓN</label>
+          <select id="seccion">
+            <option>A</option><option>B</option><option>C</option>
+            <option>D</option><option>E</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>📖 ÁREA CURRICULAR</label>
+          <select id="area"></select>
+        </div>
+        <div class="total-field">
+          <label>👥 TOTAL DE ALUMNOS (MÁX 35)</label>
+          <input type="number" id="totalAlumnos" placeholder="Ej: 30" min="1" max="35" value="30">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="btnGenerar">📋 GENERAR TABLA</button>
+        <button class="btn btn-green" id="btnGuardar">💾 GUARDAR AHORA</button>
+        <button class="btn btn-secondary" id="btnExportarCSV">📎 EXPORTAR CSV</button>
+      </div>
+      <div id="alerta" class="alerta"></div>
+    </div>
+  </div>
+
+  <div class="card" id="seccionTabla" style="display: none;">
+    <div class="card-header">
+      <div class="icon">📝</div>
+      <h2 id="tituloTabla">INGRESO DE CALIFICACIONES</h2>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="min-width: 280px; padding-left: 20px;">COMPETENCIA</th>
+              <th style="color: #3b82f6;">AD</th>
+              <th style="color: #10b981;">A</th>
+              <th style="color: #fbbf24;">B</th>
+              <th style="color: #ef4444;">C</th>
+              <th>N/E</th>
+              <th>TOTAL</th>
+            </tr>
+          </thead>
+          <tbody id="tablabody"></tbody>
+          <tfoot>
+            <tr>
+              <td style="padding-left: 20px; font-weight: 800;">📊 TOTAL GENERAL</td>
+              <td id="sumAD" style="color: #3b82f6; font-weight: 800;">0</td>
+              <td id="sumA" style="color: #10b981; font-weight: 800;">0</td>
+              <td id="sumB" style="color: #fbbf24; font-weight: 800;">0</td>
+              <td id="sumC" style="color: #ef4444; font-weight: 800;">0</td>
+              <td id="sumNE" style="color: #6b7280; font-weight: 800;">0</td>
+              <td id="sumT" style="font-weight: 800;">0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div id="competenciaStats" class="competencia-stats" style="margin: 25px;">
+        <div class="competencia-stats-header">📊 ESTADÍSTICAS POR COMPETENCIA (Cantidad y % de estudiantes por nivel)</div>
+        <div id="compStatsContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="seccionGraficos" style="display: none;">
+    <div class="tabs">
+      <div class="tab active" data-tab="aula">📊 GRÁFICOS DEL AULA</div>
+      <div class="tab" data-tab="comparativo">🔄 COMPARATIVO POR GRADO</div>
+      <div class="tab" data-tab="refuerzo">🎯 REFUERZO ESCOLAR</div>
+      <div class="tab" data-tab="descarga">⬇️ DESCARGAR</div>
+    </div>
+
+    <div class="tab-panel active" id="tab-aula">
+      <div class="charts-grid">
+        <div>
+          <div class="chart-title">DISTRIBUCIÓN POR NIVELES (AD, A, B, C)</div>
+          <div class="chart-wrap"><canvas id="graficoDonut"></canvas></div>
+        </div>
+        <div>
+          <div class="chart-title">COMPARATIVA POR COMPETENCIA</div>
+          <div class="chart-wrap"><canvas id="graficoBarras"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-comparativo">
+      <div class="grado-selector" id="gradoSelectorComparativo">
+        <button class="grado-btn active" data-grado="1°">1° GRADO</button>
+        <button class="grado-btn" data-grado="2°">2° GRADO</button>
+        <button class="grado-btn" data-grado="3°">3° GRADO</button>
+        <button class="grado-btn" data-grado="4°">4° GRADO</button>
+        <button class="grado-btn" data-grado="5°">5° GRADO</button>
+      </div>
+      <div id="comparativoContent">
+        <div style="text-align: center; padding: 60px;">
+          <div style="font-size: 60px; margin-bottom: 20px;">📊</div>
+          <h3 style="font-size: 22px;">Comparativo entre Secciones</h3>
+          <p style="font-size: 16px; margin-top: 10px;">Selecciona un grado para ver el comparativo por competencia con ranking y gráfico</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-refuerzo">
+      <div class="grado-selector" id="gradoSelectorRefuerzo">
+        <button class="grado-btn active" data-grado="1°">1° GRADO</button>
+        <button class="grado-btn" data-grado="2°">2° GRADO</button>
+        <button class="grado-btn" data-grado="3°">3° GRADO</button>
+        <button class="grado-btn" data-grado="4°">4° GRADO</button>
+        <button class="grado-btn" data-grado="5°">5° GRADO</button>
+      </div>
+      <div id="refuerzoContent">
+        <div style="text-align: center; padding: 60px;">
+          <div style="font-size: 60px; margin-bottom: 20px;">🎯</div>
+          <h3 style="font-size: 22px;">Estudiantes que Requieren Refuerzo Escolar</h3>
+          <p style="font-size: 16px; margin-top: 10px;">Selecciona un grado para ver cuántos estudiantes necesitan refuerzo (niveles B y C) por cada competencia</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-descarga">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+        <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 22px; text-align: center;">
+          <div style="font-size: 36px; margin-bottom: 12px;">🖼️</div>
+          <div style="font-family: 'Syne', sans-serif; font-weight: 800; margin-bottom: 12px; font-size: 16px;">Gráfico Donut</div>
+          <button class="btn btn-secondary" id="btnDonut">Descargar PNG</button>
+        </div>
+        <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 22px; text-align: center;">
+          <div style="font-size: 36px; margin-bottom: 12px;">📊</div>
+          <div style="font-family: 'Syne', sans-serif; font-weight: 800; margin-bottom: 12px; font-size: 16px;">Gráfico de Barras</div>
+          <button class="btn btn-secondary" id="btnBarras">Descargar PNG</button>
+        </div>
+        <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 22px; text-align: center;">
+          <div style="font-size: 36px; margin-bottom: 12px;">📋</div>
+          <div style="font-family: 'Syne', sans-serif; font-weight: 800; margin-bottom: 12px; font-size: 16px;">Tabla de Datos</div>
+          <button class="btn btn-secondary" id="btnCSV">Descargar CSV</button>
+        </div>
+        <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 22px; text-align: center;">
+          <div style="font-size: 36px; margin-bottom: 12px;">🖨️</div>
+          <div style="font-family: 'Syne', sans-serif; font-weight: 800; margin-bottom: 12px; font-size: 16px;">Imprimir</div>
+          <button class="btn btn-print" id="btnImprimir">Imprimir Reporte</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <p class="nombre">Elaborado por: Yarvin RS</p>
+  <p class="cargo">Profesor de innovación pedagógica</p>
+  <p class="version">Sistema de Evaluación Diagnóstica v2.0 | Datos sincronizados en la nube</p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const AREAS = {
+  "Matemática": ["Resuelve problemas de cantidad", "Regularidad, equivalencia y cambio", "Forma, movimiento y localización", "Gestión de datos e incertidumbre"],
+  "Comunicación": ["Se comunica oralmente en su lengua materna", "Lee diversos tipos de textos escritos", "Escribe diversos tipos de textos"],
+  "Ciencia y Tecnología": ["Indaga mediante métodos científicos", "Explica el mundo físico", "Diseña y construye soluciones tecnológicas"],
+  "DPCC": ["Construye su identidad", "Convive y participa democráticamente", "Construye interpretaciones históricas"],
+  "Ciencias Sociales": ["Construye interpretaciones históricas", "Gestiona responsablemente el espacio", "Gestiona responsablemente los recursos económicos"],
+  "Educación Física": ["Se desenvuelve de manera autónoma", "Asume una vida saludable", "Interactúa a través de sus habilidades motrices"],
+  "Arte y Cultura": ["Aprecia de manera crítica manifestaciones artístico-culturales", "Crea proyectos desde los lenguajes artísticos"],
+  "Inglés": ["Se comunica oralmente en inglés", "Lee diversos textos en inglés", "Escribe diversos textos en inglés"],
+  "Educación para el Trabajo": ["Gestiona proyectos de emprendimiento económico y social"],
+  "Religión": ["Construye su identidad como persona amada por Dios"]
+};
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCD5dBKNd89phmXDkVLSvyaAgrC-53c__U",
+  authDomain: "consolidado-ed.firebaseapp.com",
+  projectId: "consolidado-ed",
+  storageBucket: "consolidado-ed.firebasestorage.app",
+  messagingSenderId: "793337312536",
+  appId: "1:793337312536:web:1ce961c41fcea633cb1a6d"
+};
+
+let db;
+try {
+  const app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+} catch(e) {
+  document.getElementById("syncDot").classList.add("offline");
+}
+
+let chartDonut = null, chartBarras = null, chartComparativo = null, chartRefuerzo = null;
+
+function mostrarToast(msg, tipo = "success") {
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.className = `toast toast-${tipo}`;
+  toast.style.display = "block";
+  setTimeout(() => toast.style.display = "none", 3000);
+}
+
+function getSelectores() {
+  let total = parseInt(document.getElementById("totalAlumnos").value) || 0;
+  if (total > 35) {
+    document.getElementById("totalAlumnos").value = 35;
+    total = 35;
+  }
+  if (total < 1) total = 1;
+  return {
+    grado: document.getElementById("grado").value,
+    seccion: document.getElementById("seccion").value,
+    area: document.getElementById("area").value,
+    totalAlumnos: total
+  };
+}
+
+function getDocId(grado, seccion, area) {
+  return `${grado}_${seccion}_${area}`.replace(/[^a-zA-Z0-9°_\-]/g, "_");
+}
+
+async function guardarDatos() {
+  if (!db) { mostrarToast("Sin conexión a Firebase", "error"); return false; }
+  const { grado, seccion, area, totalAlumnos } = getSelectores();
+  const competenciasList = AREAS[area];
+  if (!competenciasList) return false;
+  const competencias = {};
+  for (let i=0; i<competenciasList.length; i++) {
+    const ad = parseInt(document.getElementById(`ad${i}`)?.value)||0;
+    const a = parseInt(document.getElementById(`a${i}`)?.value)||0;
+    const b = parseInt(document.getElementById(`b${i}`)?.value)||0;
+    const c = parseInt(document.getElementById(`c${i}`)?.value)||0;
+    const ne = parseInt(document.getElementById(`ne${i}`)?.value)||0;
+    competencias[i] = { nombre: competenciasList[i], AD: ad, A: a, B: b, C: c, NE: ne };
+  }
+  let sAD=0,sA=0,sB=0,sC=0,sNE=0;
+  Object.values(competencias).forEach(c => { sAD+=c.AD; sA+=c.A; sB+=c.B; sC+=c.C; sNE+=c.NE; });
+  const data = { grado, seccion, area, totalAlumnos, competencias, resumen: { AD: sAD, A: sA, B: sB, C: sC, NE: sNE }, actualizadoEn: new Date().toISOString() };
+  try {
+    await setDoc(doc(db, "evaluaciones", getDocId(grado, seccion, area)), data);
+    document.getElementById("syncDot").classList.remove("offline");
+    mostrarToast("✅ Datos guardados correctamente");
+    return true;
+  } catch(e) { document.getElementById("syncDot").classList.add("offline"); mostrarToast("Error al guardar", "error"); return false; }
+}
+
+async function cargarDatos() {
+  if (!db) return false;
+  const { grado, seccion, area } = getSelectores();
+  const competenciasList = AREAS[area];
+  if (!competenciasList) return false;
+  try {
+    const docSnap = await getDoc(doc(db, "evaluaciones", getDocId(grado, seccion, area)));
+    if (docSnap.exists()) {
+      const data = docSnap.data();
+      if (data.totalAlumnos) document.getElementById("totalAlumnos").value = Math.min(data.totalAlumnos, 35);
+      for (let i=0; i<competenciasList.length; i++) {
+        const comp = data.competencias?.[i];
+        if (comp) {
+          document.getElementById(`ad${i}`).value = comp.AD||0;
+          document.getElementById(`a${i}`).value = comp.A||0;
+          document.getElementById(`b${i}`).value = comp.B||0;
+          document.getElementById(`c${i}`).value = comp.C||0;
+          document.getElementById(`ne${i}`).value = comp.NE||0;
+        }
+      }
+      calcularEstadisticas();
+      mostrarToast("📂 Datos cargados desde la nube");
+      return true;
+    }
+    return false;
+  } catch(e) { return false; }
+}
+
+window.calcularEstadisticas = function() {
+  const { area, totalAlumnos } = getSelectores();
+  const competencias = AREAS[area];
+  if (!competencias) return;
+  
+  let sAD=0,sA=0,sB=0,sC=0,sNE=0;
+  const competenciaData = [];
+  for (let i=0; i<competencias.length; i++) {
+    const ad = parseInt(document.getElementById(`ad${i}`)?.value)||0;
+    const a = parseInt(document.getElementById(`a${i}`)?.value)||0;
+    const b = parseInt(document.getElementById(`b${i}`)?.value)||0;
+    const c = parseInt(document.getElementById(`c${i}`)?.value)||0;
+    const ne = parseInt(document.getElementById(`ne${i}`)?.value)||0;
+    const total = ad+a+b+c+ne;
+    document.getElementById(`t${i}`).textContent = total;
+    sAD+=ad; sA+=a; sB+=b; sC+=c; sNE+=ne;
+    competenciaData.push({ nombre: competencias[i], ad, a, b, c, ne, total });
+  }
+  document.getElementById("sumAD").textContent = sAD;
+  document.getElementById("sumA").textContent = sA;
+  document.getElementById("sumB").textContent = sB;
+  document.getElementById("sumC").textContent = sC;
+  document.getElementById("sumNE").textContent = sNE;
+  document.getElementById("sumT").textContent = sAD+sA+sB+sC+sNE;
+  
+  mostrarEstadisticasPorCompetencia(competenciaData, totalAlumnos);
+  dibujarGraficos(sAD, sA, sB, sC, competenciaData, totalAlumnos);
+};
+
+function mostrarEstadisticasPorCompetencia(competenciasData, totalAlumnos) {
+  const container = document.getElementById("compStatsContent");
+  if (!container) return;
+  if (competenciasData.length === 0) { container.innerHTML = '<div style="padding:20px;text-align:center;">No hay datos</div>'; return; }
+  let html = '';
+  for (const comp of competenciasData) {
+    const pctAD = totalAlumnos > 0 ? Math.min(100, Math.round((comp.ad / totalAlumnos) * 100)) : 0;
+    const pctA = totalAlumnos > 0 ? Math.min(100, Math.round((comp.a / totalAlumnos) * 100)) : 0;
+    const pctB = totalAlumnos > 0 ? Math.min(100, Math.round((comp.b / totalAlumnos) * 100)) : 0;
+    const pctC = totalAlumnos > 0 ? Math.min(100, Math.round((comp.c / totalAlumnos) * 100)) : 0;
+    const pctNE = totalAlumnos > 0 ? Math.min(100, Math.round((comp.ne / totalAlumnos) * 100)) : 0;
+    html += `<div class="competencia-item">
+        <div class="competencia-nombre">${comp.nombre}</div>
+        <div class="competencia-barras">
+          <div class="barra-nivel"><div class="barra-label" style="color:#3b82f6;">AD</div><div class="barra-contenedor"><div class="barra-porcentaje" style="width:${pctAD}%; background:#3b82f6;"></div></div><div class="barra-valor">${comp.ad} (${pctAD}%)</div></div>
+          <div class="barra-nivel"><div class="barra-label" style="color:#10b981;">A</div><div class="barra-contenedor"><div class="barra-porcentaje" style="width:${pctA}%; background:#10b981;"></div></div><div class="barra-valor">${comp.a} (${pctA}%)</div></div>
+          <div class="barra-nivel"><div class="barra-label" style="color:#fbbf24;">B</div><div class="barra-contenedor"><div class="barra-porcentaje" style="width:${pctB}%; background:#fbbf24;"></div></div><div class="barra-valor">${comp.b} (${pctB}%)</div></div>
+          <div class="barra-nivel"><div class="barra-label" style="color:#ef4444;">C</div><div class="barra-contenedor"><div class="barra-porcentaje" style="width:${pctC}%; background:#ef4444;"></div></div><div class="barra-valor">${comp.c} (${pctC}%)</div></div>
+          <div class="barra-nivel"><div class="barra-label" style="color:#6b7280;">N/E</div><div class="barra-contenedor"><div class="barra-porcentaje" style="width:${pctNE}%; background:#6b7280;"></div></div><div class="barra-valor">${comp.ne} (${pctNE}%)</div></div>
+        </div>
+        <div class="competencia-total">Total: ${comp.total}</div>
+      </div>`;
+  }
+  container.innerHTML = html;
+}
+
+function dibujarGraficos(ad, a, b, c, compData, totalAlumnos) {
+  const total = ad + a + b + c;
+  const pctAD = total > 0 ? Math.round((ad / total) * 100) : 0;
+  const pctA = total > 0 ? Math.round((a / total) * 100) : 0;
+  const pctB = total > 0 ? Math.round((b / total) * 100) : 0;
+  const pctC = total > 0 ? Math.round((c / total) * 100) : 0;
+  
+  const ctxDonut = document.getElementById("graficoDonut");
+  if(chartDonut) chartDonut.destroy();
+  chartDonut = new Chart(ctxDonut, { 
+    type:"doughnut", 
+    data:{ 
+      labels: [`AD (${ad} - ${pctAD}%)`, `A (${a} - ${pctA}%)`, `B (${b} - ${pctB}%)`, `C (${c} - ${pctC}%)`], 
+      datasets:[{ data:[ad,a,b,c], backgroundColor:["#3b82f6","#10b981","#fbbf24","#ef4444"], borderWidth:0 }] 
+    }, 
+    options:{ responsive:true, maintainAspectRatio:false, cutout:"65%", plugins:{ legend:{ position:"bottom", labels:{ color:"#a0a8b8", font:{ size:12 } } } } } 
+  });
+  
+  const ctxBarras = document.getElementById("graficoBarras");
+  if(chartBarras) chartBarras.destroy();
+  chartBarras = new Chart(ctxBarras, { 
+    type:"bar", 
+    data:{ 
+      labels: compData.map(c=>c.nombre.length>28?c.nombre.substring(0,25)+"...":c.nombre), 
+      datasets:[
+        { label: "AD", data: compData.map(c=>c.ad), backgroundColor: "#3b82f6", borderRadius: 8 },
+        { label: "A", data: compData.map(c=>c.a), backgroundColor: "#10b981", borderRadius: 8 },
+        { label: "B", data: compData.map(c=>c.b), backgroundColor: "#fbbf24", borderRadius: 8 },
+        { label: "C", data: compData.map(c=>c.c), backgroundColor: "#ef4444", borderRadius: 8 }
+      ] 
+    }, 
+    options:{ 
+      responsive:true, 
+      maintainAspectRatio:false, 
+      scales: { 
+        x: { stacked: true, ticks: { font: { size: 11 } } }, 
+        y: { stacked: true, beginAtZero: true, max: totalAlumnos, title: { display: true, text: `Cantidad de estudiantes (máx: ${totalAlumnos})`, font: { size: 13 } } } 
+      },
+      plugins: { tooltip: { callbacks: { label: function(context) { return `${context.dataset.label}: ${context.raw} estudiantes (${Math.round((context.raw/totalAlumnos)*100)}%)`; } } } }
+    } 
+  });
+}
+
+function generarTabla() {
+  const { area, grado, seccion, totalAlumnos } = getSelectores();
+  const competencias = AREAS[area];
+  if (!competencias) { mostrarToast("Selecciona un área curricular", "warning"); return; }
+  if (totalAlumnos <= 0) { mostrarToast("Ingresa un total de alumnos válido (1-35)", "warning"); return; }
+  
+  let html = "";
+  for (let i=0; i<competencias.length; i++) {
+    html += `<tr>
+      <td style="padding-left:20px;">${competencias[i]}</td>
+      <td><input type="number" id="ad${i}" min="0" max="${totalAlumnos}" value="0" oninput="validarMaximo(this, ${totalAlumnos}); calcularEstadisticas()"></td>
+      <td><input type="number" id="a${i}" min="0" max="${totalAlumnos}" value="0" oninput="validarMaximo(this, ${totalAlumnos}); calcularEstadisticas()"></td>
+      <td><input type="number" id="b${i}" min="0" max="${totalAlumnos}" value="0" oninput="validarMaximo(this, ${totalAlumnos}); calcularEstadisticas()"></td>
+      <td><input type="number" id="c${i}" min="0" max="${totalAlumnos}" value="0" oninput="validarMaximo(this, ${totalAlumnos}); calcularEstadisticas()"></td>
+      <td><input type="number" id="ne${i}" min="0" max="${totalAlumnos}" value="0" oninput="validarMaximo(this, ${totalAlumnos}); calcularEstadisticas()"></td>
+      <td id="t${i}" style="font-weight:700;">0</td>
+    </table>`;
+  }
+  document.getElementById("tablabody").innerHTML = html;
+  document.getElementById("tituloTabla").innerHTML = `${area} — ${grado}° "${seccion}" (Total alumnos: ${totalAlumnos})`;
+  document.getElementById("seccionTabla").style.display = "block";
+  document.getElementById("seccionGraficos").style.display = "block";
+  calcularEstadisticas();
+  setTimeout(() => cargarDatos(), 100);
+}
+
+window.validarMaximo = function(input, maximo) {
+  let valor = parseInt(input.value) || 0;
+  if (valor > maximo) input.value = maximo;
+  if (valor < 0) input.value = 0;
+};
+
+function exportarCSV() {
+  const { area, grado, seccion, totalAlumnos } = getSelectores();
+  const competencias = AREAS[area];
+  if (!competencias) return;
+  let csv = `"IE N° 0148 VÍCTOR RAÚL HAYA DE LA TORRE"\n"Evaluación Diagnóstica de Entrada - 2026"\n"Área","${area}"\n"Grado","${grado}"\n"Sección","${seccion}"\n"Total Alumnos","${totalAlumnos}"\n\n"Competencia","AD","A","B","C","N/E","Total","% AD","% A","% B","% C","% N/E"\n`;
+  for (let i=0; i<competencias.length; i++) {
+    const ad = document.getElementById(`ad${i}`)?.value||0;
+    const a = document.getElementById(`a${i}`)?.value||0;
+    const b = document.getElementById(`b${i}`)?.value||0;
+    const c = document.getElementById(`c${i}`)?.value||0;
+    const ne = document.getElementById(`ne${i}`)?.value||0;
+    const total = +ad + +a + +b + +c + +ne;
+    csv += `"${competencias[i]}","${ad}","${a}","${b}","${c}","${ne}","${total}","${Math.min(100,Math.round((ad/totalAlumnos)*100))}%","${Math.min(100,Math.round((a/totalAlumnos)*100))}%","${Math.min(100,Math.round((b/totalAlumnos)*100))}%","${Math.min(100,Math.round((c/totalAlumnos)*100))}%","${Math.min(100,Math.round((ne/totalAlumnos)*100))}%"\n`;
+  }
+  const blob = new Blob(["\ufeff"+csv], { type:"text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.download = `evaluacion_${grado}_${seccion}_${area.replace(/\s/g,"_")}.csv`;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  mostrarToast("CSV exportado correctamente");
+}
+
+function descargarGrafico(canvasId, nombre) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas){ mostrarToast("Gráfico no disponible", "warning"); return; }
+  const link = document.createElement("a");
+  link.download = `${nombre}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+  mostrarToast("Imagen descargada");
+}
+
+function imprimirReporte() {
+  window.print();
+  mostrarToast("📄 Enviando a impresión...", "success");
+}
+
+async function cargarComparativo(grado) {
+  if (!db) { mostrarToast("Sin conexión a Firebase", "error"); return; }
+  const area = document.getElementById("area").value;
+  if (!area) { mostrarToast("Selecciona un área curricular", "warning"); return; }
+  const secciones = ["A", "B", "C", "D", "E"];
+  const competenciasList = AREAS[area];
+  if (!competenciasList) return;
+  
+  const datosSecciones = {};
+  for (const sec of secciones) {
+    datosSecciones[sec] = { competencias: [], totalAlumnos: 0 };
+    for (let i = 0; i < competenciasList.length; i++) {
+      datosSecciones[sec].competencias[i] = { AD: 0, A: 0, B: 0, C: 0, NE: 0 };
+    }
+    try {
+      const docSnap = await getDoc(doc(db, "evaluaciones", getDocId(grado, sec, area)));
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        datosSecciones[sec].totalAlumnos = data.totalAlumnos || 0;
+        if (data.competencias) {
+          for (let i = 0; i < competenciasList.length; i++) {
+            if (data.competencias[i]) {
+              datosSecciones[sec].competencias[i] = {
+                AD: data.competencias[i].AD || 0,
+                A: data.competencias[i].A || 0,
+                B: data.competencias[i].B || 0,
+                C: data.competencias[i].C || 0,
+                NE: data.competencias[i].NE || 0
+              };
+            }
+          }
+        }
+      }
+    } catch(e) { console.error(e); }
+  }
+  
+  const rankingData = [];
+  for (const sec of secciones) {
+    let totalAD = 0, totalA = 0;
+    for (let i = 0; i < competenciasList.length; i++) {
+      totalAD += datosSecciones[sec].competencias[i].AD;
+      totalA += datosSecciones[sec].competencias[i].A;
+    }
+    const totalAlumnosSec = datosSecciones[sec].totalAlumnos || 1;
+    const totalPosible = totalAlumnosSec * competenciasList.length;
+    const pctLogro = totalPosible > 0 ? Math.min(100, Math.round(((totalAD + totalA) / totalPosible) * 100)) : 0;
+    rankingData.push({ sec, pctLogro });
+  }
+  rankingData.sort((a,b) => b.pctLogro - a.pctLogro);
+  
+  let html = `<h3 style="margin-bottom:20px; font-size:22px;">📊 COMPARATIVO POR COMPETENCIA - ${grado} GRADO</h3>
+  <p style="margin-bottom:20px; color:var(--ink2); font-size:15px;">Área: ${area}</p>
+  <div style="overflow-x: auto;">
+    <table class="comparativo-tabla">
+      <thead>
+        <tr><th>COMPETENCIA</th>`;
+  for (const sec of secciones) {
+    html += `<th>SECCIÓN ${sec}</th>`;
+  }
+  html += `</tr>
+        <tr>
+          <th style="background: var(--surface);">NIVELES</th>`;
+  for (const sec of secciones) {
+    html += `<th style="background: var(--surface); font-size:11px;">AD | A | B | C | N/E</th>`;
+  }
+  html += `</tr>
+      </thead>
+      <tbody>`;
+  
+  for (let i = 0; i < competenciasList.length; i++) {
+    html += `<tr>
+        <td style="text-align: left; font-weight: 600; font-size:12px;">${competenciasList[i]}</td>`;
+    for (const sec of secciones) {
+      const c = datosSecciones[sec].competencias[i];
+      html += `<td style="font-size: 12px;">
+        <span style="color:#3b82f6;">${c.AD}</span> | 
+        <span style="color:#10b981;">${c.A}</span> | 
+        <span style="color:#fbbf24;">${c.B}</span> | 
+        <span style="color:#ef4444;">${c.C}</span> | 
+        <span style="color:#6b7280;">${c.NE}</span>
+       </td>`;
+    }
+    html += `</tr>`;
+  }
+  
+  html += `</tbody>
+    </table>
+  </div>
+  <div style="margin: 30px 0;">
+    <div class="chart-title">📊 GRÁFICO POR COMPETENCIA - NIVELES DE LOGRO</div>
+    <div class="chart-wrap" style="height: 450px;"><canvas id="graficoComparativoCompetencias"></canvas></div>
+  </div>
+  <div style="margin-top: 25px; background: var(--surface2); border-radius: 16px; padding: 20px;">
+    <strong style="font-size: 16px;">🏆 RANKING DE SECCIONES (Por % de Logro AD+A)</strong><br>
+    ${rankingData.map((r, idx) => {
+      let medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx+1}°`;
+      return `<div style="margin-top: 10px; font-size: 15px;">${medal} Sección ${r.sec}: ${r.pctLogro}% de logro</div>`;
+    }).join('')}
+  </div>`;
+  
+  document.getElementById("comparativoContent").innerHTML = html;
+  
+  const datasets = [];
+  const colores = ["#3b82f6", "#10b981", "#fbbf24", "#ef4444"];
+  const niveles = ["AD", "A", "B", "C"];
+  
+  for (let nivelIdx = 0; nivelIdx < niveles.length; nivelIdx++) {
+    const nivel = niveles[nivelIdx];
+    const data = [];
+    for (let i = 0; i < competenciasList.length; i++) {
+      let sumaNivel = 0;
+      for (const sec of secciones) {
+        sumaNivel += datosSecciones[sec].competencias[i][nivel];
+      }
+      data.push(sumaNivel);
+    }
+    datasets.push({
+      label: nivel,
+      data: data,
+      backgroundColor: colores[nivelIdx],
+      borderRadius: 8
+    });
+  }
+  
+  if (chartComparativo) chartComparativo.destroy();
+  chartComparativo = new Chart(document.getElementById("graficoComparativoCompetencias"), {
+    type: "bar",
+    data: {
+      labels: competenciasList.map(c => c.length > 35 ? c.substring(0, 32) + "..." : c),
+      datasets: datasets
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, ticks: { font: { size: 10 } } },
+        y: { stacked: true, beginAtZero: true, title: { display: true, text: "Total de estudiantes (suma de todas las secciones)", font: { size: 13 } } }
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const totalPorCompetencia = datasets.reduce((sum, ds) => sum + ds.data[context.dataIndex], 0);
+              const porcentaje = totalPorCompetencia > 0 ? Math.round((context.raw / totalPorCompetencia) * 100) : 0;
+              return `${context.dataset.label}: ${context.raw} estudiantes (${porcentaje}% del total de la competencia)`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+async function cargarRefuerzoPorGrado(grado) {
+  if (!db) { mostrarToast("Sin conexión a Firebase", "error"); return; }
+  const area = document.getElementById("area").value;
+  if (!area) { mostrarToast("Selecciona un área curricular", "warning"); return; }
+  const secciones = ["A", "B", "C", "D", "E"];
+  const competenciasList = AREAS[area];
+  if (!competenciasList) return;
+  
+  const datosSecciones = {};
+  for (const sec of secciones) {
+    datosSecciones[sec] = { competencias: [], totalAlumnos: 0 };
+    for (let i = 0; i < competenciasList.length; i++) {
+      datosSecciones[sec].competencias[i] = { B: 0, C: 0 };
+    }
+    try {
+      const docSnap = await getDoc(doc(db, "evaluaciones", getDocId(grado, sec, area)));
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        datosSecciones[sec].totalAlumnos = data.totalAlumnos || 0;
+        if (data.competencias) {
+          for (let i = 0; i < competenciasList.length; i++) {
+            if (data.competencias[i]) {
+              datosSecciones[sec].competencias[i] = {
+                B: data.competencias[i].B || 0,
+                C: data.competencias[i].C || 0
+              };
+            }
+          }
+        }
+      }
+    } catch(e) { console.error(e); }
+  }
+  
+  let html = `<h3 style="margin-bottom:20px; font-size:22px;">🎯 ESTUDIANTES QUE REQUIEREN REFUERZO ESCOLAR (NIVELES B y C)</h3>
+  <p style="margin-bottom:20px; color:var(--ink2); font-size:15px;">${grado} GRADO - Área: ${area}</p>
+  <div style="overflow-x: auto;">
+    <table class="comparativo-tabla">
+      <thead>
+        <tr><th>COMPETENCIA</th>`;
+  for (const sec of secciones) {
+    html += `<th>SECCIÓN ${sec}<br><span style="font-size:11px;">(B + C)</span></th>`;
+  }
+  html += `</tr>
+      </thead>
+      <tbody>`;
+  
+  for (let i = 0; i < competenciasList.length; i++) {
+    html += `<tr>
+        <td style="text-align: left; font-weight: 600; font-size:12px;">${competenciasList[i]}</td>`;
+    for (const sec of secciones) {
+      const refuerzo = datosSecciones[sec].competencias[i].B + datosSecciones[sec].competencias[i].C;
+      const pctRef = datosSecciones[sec].totalAlumnos > 0 ? Math.round((refuerzo / datosSecciones[sec].totalAlumnos) * 100) : 0;
+      html += `<td style="color: #f97316; font-weight: 700; font-size:14px;">${refuerzo} estud. (${pctRef}%)</td>`;
+    }
+    html += `</tr>`;
+  }
+  
+  html += `</tbody>
+    </table>
+  </div>
+  <div style="margin: 30px 0;">
+    <div class="chart-title">📊 GRÁFICO POR COMPETENCIA - ESTUDIANTES EN REFUERZO (NIVELES B y C)</div>
+    <div class="chart-wrap" style="height: 450px;"><canvas id="graficoRefuerzoCompetencias"></canvas></div>
+  </div>`;
+  
+  document.getElementById("refuerzoContent").innerHTML = html;
+  
+  const datasetsRef = [];
+  const coloresRef = ["#fbbf24", "#ef4444"];
+  const nivelesRef = ["B (Proceso)", "C (Inicio)"];
+  
+  for (let nivelIdx = 0; nivelIdx < nivelesRef.length; nivelIdx++) {
+    const nivel = nivelesRef[nivelIdx];
+    const data = [];
+    for (let i = 0; i < competenciasList.length; i++) {
+      let sumaNivel = 0;
+      for (const sec of secciones) {
+        const letra = nivel.charAt(0);
+        sumaNivel += datosSecciones[sec].competencias[i][letra];
+      }
+      data.push(sumaNivel);
+    }
+    datasetsRef.push({
+      label: nivel,
+      data: data,
+      backgroundColor: coloresRef[nivelIdx],
+      borderRadius: 8
+    });
+  }
+  
+  if (chartRefuerzo) chartRefuerzo.destroy();
+  chartRefuerzo = new Chart(document.getElementById("graficoRefuerzoCompetencias"), {
+    type: "bar",
+    data: {
+      labels: competenciasList.map(c => c.length > 35 ? c.substring(0, 32) + "..." : c),
+      datasets: datasetsRef
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, ticks: { font: { size: 10 } } },
+        y: { stacked: true, beginAtZero: true, title: { display: true, text: "Total de estudiantes que requieren refuerzo (suma de todas las secciones)", font: { size: 13 } } }
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const totalPorCompetencia = datasetsRef.reduce((sum, ds) => sum + ds.data[context.dataIndex], 0);
+              const porcentaje = totalPorCompetencia > 0 ? Math.round((context.raw / totalPorCompetencia) * 100) : 0;
+              return `${context.dataset.label}: ${context.raw} estudiantes (${porcentaje}% del refuerzo total de la competencia)`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+function inicializarAreas() {
+  const selectArea = document.getElementById("area");
+  Object.keys(AREAS).forEach(area => { const opt = document.createElement("option"); opt.value = area; opt.textContent = area; selectArea.appendChild(opt); });
+}
+
+function setupEventListeners() {
+  document.getElementById("btnGenerar").onclick = generarTabla;
+  document.getElementById("btnGuardar").onclick = guardarDatos;
+  document.getElementById("btnExportarCSV").onclick = exportarCSV;
+  document.getElementById("btnDonut").onclick = () => descargarGrafico("graficoDonut","grafico_donut");
+  document.getElementById("btnBarras").onclick = () => descargarGrafico("graficoBarras","grafico_barras");
+  document.getElementById("btnCSV").onclick = exportarCSV;
+  document.getElementById("btnImprimir").onclick = imprimirReporte;
+  
+  document.querySelectorAll("#gradoSelectorComparativo .grado-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll("#gradoSelectorComparativo .grado-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      cargarComparativo(btn.getAttribute("data-grado"));
+    };
+  });
+  
+  document.querySelectorAll("#gradoSelectorRefuerzo .grado-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll("#gradoSelectorRefuerzo .grado-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      cargarRefuerzoPorGrado(btn.getAttribute("data-grado"));
+    };
+  });
+  
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.onclick = () => {
+      const tabId = tab.getAttribute("data-tab");
+      document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+      tab.classList.add("active");
+      document.getElementById(`tab-${tabId}`).classList.add("active");
+      if (tabId === "refuerzo") {
+        const activeGrado = document.querySelector("#gradoSelectorRefuerzo .grado-btn.active").getAttribute("data-grado");
+        cargarRefuerzoPorGrado(activeGrado);
+      }
+      if (tabId === "comparativo") {
+        const activeGrado = document.querySelector("#gradoSelectorComparativo .grado-btn.active").getAttribute("data-grado");
+        cargarComparativo(activeGrado);
+      }
+    };
+  });
+  
+  let timeout;
+  document.addEventListener("input", (e) => { if(e.target.matches('input[type="number"]')){ clearTimeout(timeout); timeout = setTimeout(()=>guardarDatos(),2000); } });
+}
+
+inicializarAreas();
+setupEventListeners();
+window.calcularEstadisticas = calcularEstadisticas;
+window.validarMaximo = validarMaximo;
+mostrarToast("✅ Sistema listo - Diseño mejorado con tamaños más grandes");
+</script>
+</body>
+</html>
